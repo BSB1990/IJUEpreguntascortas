@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EU Law Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0f7fa;
+            text-align: center;
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+        }
+        .main-container {
+            display: flex;
+            max-width: 800px;
+            width: 100%;
+            gap: 20px;
+        }
+        .quiz-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            flex: 1;
+        }
+        .stats-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            width: 250px;
+            text-align: left;
+        }
+        button {
+            background-color: #0288d1;
+            color: white;
+            border: none;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0277bd;
+        }
+        button:disabled {
+            background-color: #b0bec5;
+            cursor: not-allowed;
+        }
+        .selected {
+            outline: 3px solid #01579b;
+            box-shadow: 0 0 8px rgba(1, 87, 155, 0.6);
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .evaluation-buttons {
+            margin-top: 10px;
+        }
+        .evaluation-buttons button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .green { background-color: #4CAF50; }
+        .yellow { background-color: #FFC107; }
+        .red { background-color: #F44336; }
+        #answer {
+            display: none;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #01579b;
+        }
+        .back-button {
+            display: block;
+            width: 100px;
+            margin: 20px auto 0;
+        }
+        #postEvaluationSection {
+            display: none;
+            margin-top: 15px;
+        }
+        #evaluationResult {
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        .stats-title {
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+        .stat-label {
+            display: flex;
+            align-items: center;
+        }
+        .stat-circle {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .clear-stats {
+            margin-top: 20px;
+            width: 100%;
+            background-color: #757575;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 10px;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .accuracy-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            line-height: 20px;
+            font-weight: bold;
+            color: black;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.7);
+        }
+        .next-btn {
+            background-color: #ff6f00;
+            margin-top: 15px;
+            width: 100%;
+        }
+ 	/* Estilo para el botón de historial */
+        .history-button {
+            position: fixed;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #ff5722;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .history-button:hover {
+            background-color: #e64a19;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Botón de historial -->
+    <button class="history-button" onclick="viewHistory()">
+        <span style="font-size: 20px;">📋</span><br>
+        Ver Historial
+    </button>
+
+    <div class="main-container">
+        <!-- Contenedor del quiz -->
+        <div class="quiz-container">
+            <h2>EU Law Quiz</h2>
+            <p id="question">Click the button to get a question</p>
+            <button onclick="showQuestion()">Show Short Question (Random)</button>
+            <input type="text" id="userAnswer" placeholder="Type your answer here">
+            
+            <div id="evaluationSection" class="evaluation-buttons" style="display: none;">
+                <p>How do you think you did?</p>
+                <button id="confHigh" class="green" onclick="selectEvaluation('good')">🟢 Well</button>
+                <button id="confMedium" class="yellow" onclick="selectEvaluation('partial')">🟡 Partially Well</button>
+                <button id="confLow" class="red" onclick="selectEvaluation('bad')">🔴 Bad</button>
+            </div>
+
+            <button id="showAnswerButton" onclick="showAnswer()" style="display: none;">Show Sample Answer (From the Book)</button>
+            <p id="answer"></p>
+            
+            <!-- Sección para evaluar después de ver la respuesta -->
+            <div id="postEvaluationSection" class="evaluation-buttons" style="display: none;">
+                <p>After seeing the correct answer, how did you actually do?</p>
+                <button id="resultCorrect" class="green" onclick="postEvaluation('correct')">🟢 Correct</button>
+                <button id="resultPartial" class="yellow" onclick="postEvaluation('partially')">🟡 Partially Correct</button>
+                <button id="resultIncorrect" class="red" onclick="postEvaluation('incorrect')">🔴 Incorrect</button>
+            </div>
+            
+            <p id="evaluationResult"></p>
+            
+            <!-- Botón para siguiente pregunta -->
+            <button id="nextQuestionBtn" class="next-btn" style="display: none;" onclick="showQuestion()">Next Question</button>
+            
+            <!-- Botón Back -->
+            <button class="back-button" onclick="window.location.href='index.html'">Back</button>
+        </div>
+        
+        <!-- Contenedor de estadísticas -->
+        <div class="stats-container">
+            <h3>Your Statistics</h3>
+            
+            <!-- Contador de preguntas -->
+            <div class="stat-row">
+                <span>Questions Answered:</span>
+                <span id="totalQuestions">0</span>
+            </div>
+            
+            <!-- Confianza inicial -->
+            <p class="stats-title">Initial Confidence</p>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle green"></span> High</span>
+                <span id="highConfidence">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle yellow"></span> Medium</span>
+                <span id="mediumConfidence">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle red"></span> Low</span>
+                <span id="lowConfidence">0</span>
+            </div>
+            
+            <!-- Resultados finales -->
+            <p class="stats-title">Actual Results</p>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle green"></span> Correct</span>
+                <span id="correctAnswers">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle yellow"></span> Partially</span>
+                <span id="partialAnswers">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label"><span class="stat-circle red"></span> Incorrect</span>
+                <span id="incorrectAnswers">0</span>
+            </div>
+            
+            <!-- Barra de precisión -->
+            <p class="stats-title">Accuracy</p>
+            <div class="progress-bar">
+                <div id="accuracyBar" class="progress-fill green"></div>
+                <div class="accuracy-text" id="accuracyText">0%</div>
+            </div>
+            
+            <!-- Barra de calibración -->
+            <p class="stats-title">Confidence Calibration</p>
+            <div class="progress-bar">
+                <div id="calibrationBar" class="progress-fill blue"></div>
+                <div class="accuracy-text" id="calibrationText">0%</div>
+            </div>
+            
+            <!-- Botón para limpiar estadísticas -->
+            <button class="clear-stats" onclick="clearStats()">Clear Statistics</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { 
+  	"pregunta": "¿Cuáles son los principales tratados actualmente en vigor en la Unión Europea?", 
+  	"respuesta": "Los principales tratados actualmente en vigor en la UE son: el Tratado de la Unión Europea (TUE), el Tratado de Funcionamiento de la Unión Europea (TFUE) y el Tratado constitutivo de la Comunidad Europea de la Energía Atómica (Tratado CEEA).", 
+  	"página en la versión inglesa": "19" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los principales cambios introducidos por el Tratado de Funcionamiento de la Unión Europea (TFUE)?", 
+  	"respuesta": "El TFUE se desarrolló a partir del Tratado constitutivo de la Comunidad Europea y mantiene una estructura similar. Los cambios clave incluyen modificaciones en las acciones exteriores de la UE y la introducción de nuevos capítulos sobre política energética, cooperación policial y judicial en materia penal, astronáutica, deporte y turismo.", 
+  	"página en la versión inglesa": "19" 
+	},
+	{ 
+  	"pregunta": "¿Qué países fueron los miembros fundadores de la Comunidad Económica Europea (CEE)?", 
+  	"respuesta": "Los seis miembros fundadores de la CEE fueron Bélgica, Alemania (incluida la antigua RDA tras la reunificación en 1990), Francia, Italia, Luxemburgo y los Países Bajos.", 
+ 	"página en la versión inglesa": "20" 
+	},
+	{ 
+  	"pregunta": "¿Cómo ha evolucionado el proceso de ampliación de la UE a lo largo del tiempo?", 
+  	"respuesta": "La UE se ha expandido en varias fases: en 1973 se incorporaron Dinamarca, Irlanda y el Reino Unido; Grecia en 1981; España y Portugal en 1986; Austria, Finlandia y Suecia en 1995; diez países, incluidos los estados bálticos y de Europa del Este, en 2004; Bulgaria y Rumanía en 2007; y Croacia en 2013.", 
+  	"página en la versión inglesa": "20-21" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los pasos del procedimiento de adhesión a la UE?", 
+  	"respuesta": "1. Se ofrece a un país la perspectiva de adhesión. 2. El país obtiene el estatus oficial de candidato tras cumplir las condiciones de adhesión, pero esto no inicia automáticamente las negociaciones formales. 3. Se llevan a cabo negociaciones formales para acordar la adopción de la legislación y los requisitos de la UE.", 
+  	"página en la versión inglesa": "21" 
+	},
+	{ 
+  	"pregunta": "¿Qué países tienen actualmente negociaciones de adhesión a la UE en curso?", 
+  	"respuesta": "Actualmente se mantienen negociaciones de adhesión con Turquía (desde 2005), Serbia (desde 2014) y Montenegro (desde 2014).", 
+  	"página en la versión inglesa": "21" 
+	},
+	{ 
+  	"pregunta": "¿Cuál es el procedimiento para que un Estado miembro se retire de la UE?", 
+  	"respuesta": "Un Estado miembro puede retirarse notificando a la UE su intención. Si no se alcanza un acuerdo sobre las condiciones de retirada en el plazo de dos años, la retirada surte efecto sin acuerdo. No se imponen condiciones para la retirada.", 
+  	"página en la versión inglesa": "22" 
+	},
+	{ 
+  	"pregunta": "¿Qué es la 'constitución' de la Unión Europea?", 
+  	"respuesta": "La UE no cuenta con un documento constitucional único como sus Estados miembros. En cambio, su 'constitución' se deriva de una combinación de tratados, instrumentos jurídicos y valores fundamentales que guían su funcionamiento.", 
+  	"página en la versión inglesa": "43" 
+	},
+	{ 
+  	"pregunta": "¿Cuál fue la importancia del asunto Van Gend & Loos en 1963?", 
+  	"respuesta": "El TJUE declaró que el Tratado CEE creó un 'nuevo orden jurídico' en el que los estados habían limitado sus derechos soberanos y el Derecho de la UE confería derechos no solo a los estados sino también a los particulares. Esto estableció el principio del efecto directo.", 
+ 	"página en la versión inglesa": "44" 
+	},
+	{ 
+  	"pregunta": "¿Cuál fue la resolución clave en el asunto Costa contra ENEL?", 
+  	"respuesta": "El TJUE declaró que el Derecho de la UE es un sistema jurídico independiente que no puede ser derogado por las leyes nacionales. Esto estableció el principio de primacía del Derecho de la UE sobre la legislación nacional.", 
+  	"página en la versión inglesa": "45" 
+	},
+	{ 
+ 	"pregunta": "¿Cuáles son las características principales de la naturaleza jurídica de la UE?", 
+  	"respuesta": "1. La UE cuenta con un marco institucional que refleja el interés europeo en su conjunto. 2. Ha recibido una mayor transferencia de competencias de los Estados miembros que las organizaciones internacionales habituales. 3. Dispone de un ordenamiento jurídico independiente. 4. El Derecho de la UE es directamente aplicable en los Estados miembros. 5. El Derecho de la UE tiene primacía sobre el derecho nacional.", 
+  	"página en la versión inglesa": "46" 
+	},
+	{ 
+  	"pregunta": "¿En qué se diferencia la UE de las organizaciones internacionales tradicionales?", 
+  	"respuesta": "A diferencia de las organizaciones internacionales tradicionales, la UE tiene sus propios derechos y responsabilidades soberanos, un ordenamiento jurídico independiente y la capacidad de imponer obligaciones vinculantes tanto a los estados como a los particulares. Sin embargo, no posee la plena soberanía de un Estado.", 
+  	"página en la versión inglesa": "46" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los dos principales conceptos para unificar Europa?", 
+  	"respuesta": "Los dos principales conceptos para unificar Europa son la cooperación y la integración. La cooperación preserva la soberanía nacional al tiempo que permite la colaboración, mientras que la integración implica poner en común la soberanía para formar una comunidad supranacional.", 
+  	"página en la versión inglesa": "37" 
+	},
+	{ 
+	"pregunta": "¿Cuál es la diferencia entre cooperación e integración en la unificación europea?", 
+  	"respuesta": "La cooperación permite a los estados soberanos trabajar juntos manteniendo su independencia nacional, mientras que la integración implica que los estados pongan en común su soberanía para crear una autoridad común, dando lugar a una entidad supranacional.", 
+  	"página en la versión inglesa": "37-38" 
+	},
+	{ 
+  	"pregunta": "¿Cómo se desarrolló la UE como compromiso entre cooperación e integración?", 
+  	"respuesta": "La UE fue creada como punto intermedio entre la preservación de la soberanía nacional y la formación de una confederación europea. Los Estados miembros no renunciaron plenamente a su soberanía, pero acordaron transferir competencias específicas a la UE en ámbitos limitados.", 
+  	"página en la versión inglesa": "38" 
+	},
+	{ 
+  	"pregunta": "¿Qué es la 'cooperación reforzada' en la UE?", 
+  	"respuesta": "La cooperación reforzada permite a un grupo de al menos nueve Estados miembros avanzar en la integración en un ámbito concreto sin ser obstaculizados por otros estados que no deseen participar. Debe estar en consonancia con los objetivos de la UE y respetar a los estados no participantes.", 
+  	"página en la versión inglesa": "38-39" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son las condiciones para iniciar una cooperación reforzada?", 
+  	"respuesta": "1. Debe estar dentro de las competencias de la UE y contribuir a sus objetivos. 2. No puede menoscabar el mercado interior ni discriminar a los estados no participantes. 3. Debe permanecer abierta a otros estados que deseen incorporarse posteriormente. 4. Solo puede utilizarse como último recurso, una vez agotadas todas las demás opciones. 5. Requiere al menos nueve Estados miembros.", 
+  	"página en la versión inglesa": "39" 
+	},
+	{ 
+  	"pregunta": "¿En qué ámbitos se ha utilizado en la práctica la cooperación reforzada?", 
+  	"respuesta": "La cooperación reforzada se ha utilizado en dos ámbitos: 1. Derecho del divorcio transfronterizo, que permite a los cónyuges de distinta nacionalidad elegir el derecho aplicable. 2. Protección mediante patente unitaria, que crea un sistema unificado de registro de patentes en la mayoría de los estados de la UE.", 
+  	"página en la versión inglesa": "40" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles fueron las principales motivaciones para la unificación europea tras la Segunda Guerra Mundial?", 
+  	"respuesta": "La devastación de Europa y su declive político y económico tras la Segunda Guerra Mundial crearon las condiciones para un nuevo orden europeo. El objetivo era garantizar la paz, la estabilidad y la recuperación económica mediante la cooperación y la integración.", 
+  	"página en la versión inglesa": "11" 
+	},
+	{ 
+ 	"pregunta": "¿Cuáles son los tres grandes grupos de organizaciones europeas de posguerra?", 
+  	"respuesta": "1. Organizaciones euroatlánticas (por ejemplo, la OTAN y la OCDE), centradas en la seguridad y la cooperación económica. 2. Organizaciones que promueven la cooperación internacional amplia (por ejemplo, el Consejo de Europa y la OSCE). 3. La Unión Europea, que integra derechos soberanos para una mayor unidad política y económica.", 
+  	"página en la versión inglesa": "11-12" 
+	},
+	{ 
+  	"pregunta": "¿Cuál era el objetivo de la Organización Europea de Cooperación Económica (OECE)?", 
+  	"respuesta": "Fundada en 1948 por iniciativa de los Estados Unidos, la OECE tenía como objetivo liberalizar el comercio entre los países europeos y facilitar la reconstrucción económica a través del Plan Marshall. Posteriormente evolucionó hasta convertirse en la OCDE.", 
+  	"página en la versión inglesa": "11-12" 
+	},
+	{ 
+  	"pregunta": "¿Cuál es la importancia del Consejo de Europa y del Convenio Europeo de Derechos Humanos (CEDH)?", 
+  	"respuesta": "El Consejo de Europa, fundado en 1949, promueve la cooperación entre los estados europeos sin exigir transferencias de soberanía. El CEDH, firmado en 1950, estableció un marco jurídico para la protección de los derechos humanos, aplicado por el Tribunal Europeo de Derechos Humanos.", 
+  	"página en la versión inglesa": "13-15" 
+	},
+	{ 
+  	"pregunta": "¿Qué fue el Plan Schuman y cómo dio lugar a la integración europea?", 
+  	"respuesta": "Propuesto por el ministro de Asuntos Exteriores francés Robert Schuman el 9 de mayo de 1950, el plan tenía como objetivo poner en común las industrias del carbón y del acero para evitar conflictos futuros. Dio lugar a la creación de la Comunidad Europea del Carbón y del Acero (CECA), fundamento de la integración europea moderna.", 
+  	"página en la versión inglesa": "15" 
+	},
+	{ 
+  	"pregunta": "¿Cómo transformó el Tratado de Maastricht la integración europea?", 
+  	"respuesta": "Firmado en 1992, el Tratado de Maastricht estableció formalmente la Unión Europea, introdujo la ciudadanía europea y sentó las bases del euro. Creó una estructura de tres pilares que combinaba las Comunidades Europeas con nuevas áreas de cooperación exterior y judicial.", 
+  	"página en la versión inglesa": "16" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles fueron las principales reformas introducidas por el Tratado de Lisboa?", 
+  	"respuesta": "El Tratado de Lisboa, firmado en 2007 y en vigor desde 2009, fusionó la UE y la Comunidad Europea en una sola entidad, aumentó el papel de los parlamentos nacionales, reforzó la legitimidad democrática de la UE y redefinió las competencias entre la UE y los Estados miembros.", 
+  	"página en la versión inglesa": "18" 
+	},
+	{ 
+  	"pregunta": "¿Qué ocurre cuando el Derecho de la Unión entra en conflicto con el derecho nacional?", 
+  	"respuesta": "Cuando el Derecho de la Unión entra en conflicto con el derecho nacional, se aplican los principios de aplicabilidad directa y primacía del Derecho de la Unión. El Derecho de la Unión prevalece, lo que significa que las disposiciones nacionales contrarias deben ceder para garantizar una aplicación uniforme en todos los Estados miembros.", 
+  	"página en la versión inglesa": "136" 
+	},
+	{ 
+  	"pregunta": "¿Cuál es el principio de aplicabilidad directa del Derecho de la Unión?", 
+  	"respuesta": "La aplicabilidad directa significa que el Derecho de la Unión confiere derechos e impone obligaciones directamente a los Estados miembros, a las instituciones y a los particulares, sin necesidad de aplicación a través de la legislación nacional. Este principio fue establecido en el asunto Van Gend & Loos.", 
+  	"página en la versión inglesa": "136-137" 
+	},
+	{ 
+  	"pregunta": "¿Qué disposiciones clave de los Tratados de la UE son directamente aplicables?", 
+  	"respuesta": "Las principales disposiciones directamente aplicables son: - Libre circulación de trabajadores (artículo 45 TFUE) - Libertad de establecimiento (artículo 49 TFUE) - Libertad de prestación de servicios (artículo 56 TFUE) - Igualdad de retribución entre hombres y mujeres (artículo 157 TFUE) - Normas de competencia (artículo 101 TFUE).", 
+  	"página en la versión inglesa": "138" 
+	},
+	{ 
+  	"pregunta": "¿Cuál es el principio de primacía del Derecho de la Unión?", 
+  	"respuesta": "El principio de primacía del Derecho de la Unión significa que el Derecho de la UE prevalece sobre las leyes nacionales contrarias. Este principio fue establecido en el asunto Costa contra ENEL, en el que el Tribunal de Justicia declaró que los Estados miembros han transferido derechos soberanos a la UE, lo que hace que el Derecho de la Unión sea de aplicación uniforme.", 
+  	"página en la versión inglesa": "139-140" 
+	},
+	{ 
+  	"pregunta": "¿Cómo interpretan los tribunales nacionales el derecho nacional conforme al Derecho de la Unión?", 
+  	"respuesta": "Los tribunales nacionales deben interpretar y aplicar las leyes nacionales de manera que sean conformes con el Derecho de la Unión. Esta obligación se deriva del principio de cooperación leal (artículo 4, apartado 3, TUE) y fue reforzada en asuntos como Von Colson y Kamann.", 
+  	"página en la versión inglesa": "141-143" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los límites de la interpretación del derecho nacional conforme al Derecho de la Unión?", 
+  	"respuesta": "El derecho nacional no puede interpretarse de forma contraria a su redacción inequívoca (contra legem). Si el legislador nacional se niega expresamente a transponer una directiva de la UE, el conflicto debe resolverse mediante un procedimiento por incumplimiento (artículos 258-259 TFUE).", 
+  	"página en la versión inglesa": "143" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los valores fundamentales de la Unión Europea tal y como se definen en el artículo 2 TUE?", 
+  	"respuesta": "La UE se fundamenta en los valores de respeto de la dignidad humana, libertad, democracia, igualdad, Estado de Derecho y respeto de los derechos humanos, incluidos los derechos de las personas pertenecientes a minorías. Estos valores son comunes a todos los Estados miembros en una sociedad caracterizada por el pluralismo, la no discriminación, la tolerancia, la justicia, la solidaridad y la igualdad entre mujeres y hombres.", 
+  	"página en la versión inglesa": "25" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son los principales objetivos de la Unión Europea según el artículo 3 TUE?", 
+  	"respuesta": "La UE tiene como objetivo promover la paz, sus valores y el bienestar de sus pueblos. Ofrece un espacio de libertad, seguridad y justicia, establece un mercado interior, trabaja por el desarrollo sostenible, combate la discriminación, promueve la justicia social, garantiza la cohesión económica y social, respeta la diversidad cultural, establece una unión económica y monetaria con el euro y defiende el Derecho internacional y los derechos humanos.", 
+  	"página en la versión inglesa": "25-26" 
+	},
+	{ 
+  	"pregunta": "¿Cómo hace cumplir la UE sus valores fundamentales entre sus Estados miembros?", 
+  	"respuesta": "Las violaciones graves y persistentes de los valores de la UE pueden dar lugar a sanciones en virtud del artículo 7 TUE. El Consejo Europeo debe constatar por unanimidad la existencia de una violación. Si se confirma, el Consejo podrá suspender determinados derechos del Estado miembro, incluidos los derechos de voto, mientras este sigue vinculado por sus obligaciones derivadas de los tratados.", 
+  	"página en la versión inglesa": "26" 
+	},
+	{ 
+  	"pregunta": "¿Cuáles son las cuatro libertades fundamentales de la Unión Europea?", 
+  	"respuesta": "Las cuatro libertades fundamentales de la UE son: 1. Libre circulación de trabajadores, 2. Libertad de establecimiento, 3. Libertad de prestación de servicios y 4. Libre circulación de mercancías y capitales. Estas libertades permiten a las personas y las empresas operar a través de las fronteras de la UE sin restricciones.", 
+  	"página en la versión inglesa": "29" 
+	},
+	{ 
+  	"pregunta": "¿Cuál es el principio de solidaridad en la UE?", 
+  	"respuesta": "La solidaridad es un principio fundamental de la UE que garantiza el reparto equitativo tanto de las ventajas (prosperidad) como de las cargas entre los Estados miembros. Equilibra la libertad fomentando la cooperación y el apoyo mutuo, garantizando que ningún Estado miembro quede rezagado.", 
+  	"página en la versión inglesa": "29" 
+	},
+	{ 
+ 	"pregunta": "¿Cómo garantiza la UE la protección de los derechos fundamentales?", 
+  	"respuesta": "La UE garantiza los derechos fundamentales a través de la Carta de los Derechos Fundamentales, la jurisprudencia del TJUE y acuerdos internacionales como el CEDH. El TJUE reconoció por primera vez los derechos fundamentales en el asunto Stauder y desde entonces ha desarrollado un amplio marco jurídico que garantiza derechos como la igualdad, la libertad de expresión y el proceso legal debido.", 
+  	"página en la versión inglesa": "30-33" 
+	},
+	{ 
+  	"pregunta": "¿Por qué la UE no ha adherido aún al Convenio Europeo de Derechos Humanos (CEDH)?", 
+  	"respuesta": "Aunque el Tratado de Lisboa permite la adhesión de la UE al CEDH, el TJUE declaró en el Dictamen 2/13 que el proyecto de acuerdo de adhesión era incompatible con el Derecho de la UE. El Tribunal argumentó que la adhesión obligaría a la UE a someterse a las resoluciones del CEDH, lo que podría menoscabar la autonomía de la UE y su política exterior y de seguridad común.", 
+  	"página en la versión inglesa": "33-35" 
+	},
+	{
+	"pregunta": "¿Qué distingue a la Unión Europea de los intentos anteriores de unificar Europa?",
+	"respuesta": "La Unión Europea es única porque logra la unidad no mediante la fuerza o la subyugación, sino exclusivamente por medio del Derecho, sobre la base de decisiones adoptadas libremente y la protección de valores fundamentales como la libertad y la igualdad.",
+	"página en la versión inglesa": "89"
+	},
+	{
+	"pregunta": "¿Cuáles son las fuentes primarias del Derecho de la Unión?",
+	"respuesta": "Las fuentes primarias del Derecho de la Unión son los tratados fundacionales (como el Tratado de la Unión Europea y el Tratado de Funcionamiento de la Unión Europea), sus anexos, protocolos y modificaciones posteriores, así como la Carta de los Derechos Fundamentales de la Unión Europea, que tiene el mismo valor jurídico que los tratados.",
+	"página en la versión inglesa": "90"
+	},
+	{
+	"pregunta": "¿Cuáles son los principales tipos de Derecho derivado de la Unión?",
+	"respuesta": "El Derecho derivado de la Unión comprende los actos legislativos (reglamentos, directivas, decisiones), los actos no legislativos (instrumentos jurídicos simples, actos delegados, actos de ejecución), los instrumentos no vinculantes (recomendaciones y dictámenes) y los actos que no son actos jurídicos (como los acuerdos interinstitucionales, las resoluciones y los programas de acción).",
+	"página en la versión inglesa": "91"
+	},
+	{
+	"pregunta": "¿Cuál es el objeto de los acuerdos de asociación celebrados por la UE?",
+	"respuesta": "Los acuerdos de asociación tienen por objeto fomentar la estrecha cooperación económica y el desarrollo, ya sea manteniendo vínculos especiales con países históricamente ligados a los Estados miembros de la UE, preparando a los países para la adhesión a la UE o creando uniones aduaneras.",
+	"página en la versión inglesa": "93-95"
+	},
+	{
+	"pregunta": "¿Cuáles son las fuentes no escritas del Derecho de la Unión?",
+	"respuesta": "Las fuentes no escritas del Derecho de la Unión son los principios generales del Derecho, como la proporcionalidad, la protección de la confianza legítima, el derecho a ser oído y la responsabilidad de los Estados miembros por violaciones del Derecho de la Unión, así como la costumbre jurídica y los acuerdos entre Estados miembros.",
+	"página en la versión inglesa": "96-97"
+	},
+	{
+	"pregunta": "¿Cuál es la función principal del Tribunal de Justicia de la Unión Europea (TJUE)?",
+	"respuesta": "La función principal del TJUE es garantizar que 'en la interpretación y aplicación de los Tratados se respete el Derecho', lo que incluye supervisar la aplicación del Derecho de la Unión, interpretarlo y seguir desarrollándolo.",
+	"página en la versión inglesa": "81"
+	},
+	{
+	"pregunta": "¿Cuáles son los principales tipos de asuntos que conoce el Tribunal de Justicia de la Unión Europea?",
+	"respuesta": "El TJUE conoce de recursos por incumplimiento (artículos 258 y 259 TFUE), recursos de anulación y de omisión (artículos 263 y 265 TFUE), cuestiones prejudiciales sobre la interpretación y validez del Derecho de la Unión (artículo 267 TFUE) y recursos de casación contra las resoluciones del Tribunal General (artículo 256 TFUE).",
+	"página en la versión inglesa": "80"
+	},
+	{
+	"pregunta": "¿Cuál es la composición del Tribunal General y cuáles son sus principales funciones?",
+	"respuesta": "El Tribunal General está compuesto actualmente por 44 jueces, y cada Estado miembro designa al menos uno. Conoce de recursos de anulación, denuncias por omisión, acciones de indemnización y, en el futuro, podrá tener competencia para pronunciarse sobre cuestiones prejudiciales en determinados ámbitos.",
+	"página en la versión inglesa": "82-83"
+	},
+	{
+	"pregunta": "¿Qué garantiza la independencia del Banco Central Europeo (BCE)?",
+	"respuesta": "La independencia del BCE está garantizada por disposiciones legales que le prohíben recibir instrucciones de las instituciones de la Unión, de los gobiernos de los Estados miembros o de cualquier otro organismo, y por la obligación de las instituciones y los gobiernos de la UE de no influir en el BCE (artículo 130 TFUE).",
+	"página en la versión inglesa": "83"
+	},
+	{
+	"pregunta": "¿Cuál es la función del Tribunal de Cuentas Europeo?",
+	"respuesta": "El Tribunal de Cuentas Europeo, compuesto por 28 miembros nombrados por un período de seis años, es responsable de auditar las finanzas de la UE para garantizar una gestión financiera sólida y la rendición de cuentas.",
+	"página en la versión inglesa": "83"
+	},
+	{
+	"pregunta": "¿Cuáles son las principales funciones del Consejo Europeo?",
+	"respuesta": "El Consejo Europeo define los objetivos políticos generales y las prioridades de la UE, emitiendo 'conclusiones' que proporcionan orientación política e instrucciones al Consejo o a la Comisión Europea. No ejerce funciones legislativas.",
+	"página en la versión inglesa": "66"
+	},
+	{
+	"pregunta": "¿Cuál es la función del Presidente del Consejo Europeo y cómo se designa el cargo?",
+	"respuesta": "El Presidente del Consejo Europeo, designado por mayoría cualificada para un mandato de dos años y medio (renovable una vez), prepara y hace el seguimiento de las reuniones del Consejo Europeo y representa a la UE en las cumbres internacionales relativas a la política exterior y de seguridad.",
+	"página en la versión inglesa": "66"
+	},
+	{
+	"pregunta": "¿Cómo está compuesto el Consejo de la Unión Europea y cuáles son sus principales configuraciones?",
+	"respuesta": "El Consejo está compuesto por un representante del gobierno de cada Estado miembro, y su composición varía según el tema que se debata. Se reúne en 10 configuraciones, entre ellas Asuntos Exteriores, Asuntos Generales, Asuntos Económicos y Financieros, Justicia e Interior, y otras de carácter sectorial.",
+	"página en la versión inglesa": "66-67"
+	},
+	{
+	"pregunta": "¿Cuáles son las principales funciones del Consejo de la Unión Europea?",
+	"respuesta": "Las principales funciones del Consejo son: legislar conjuntamente con el Parlamento, coordinar las políticas económicas de los Estados miembros, desarrollar la política exterior y de seguridad común de la UE, celebrar acuerdos con terceros estados u organizaciones internacionales, y establecer el presupuesto de la UE junto con el Parlamento.",
+	"página en la versión inglesa": "68"
+	},
+	{
+	"pregunta": "¿Cómo funciona la votación por mayoría cualificada (VMC) en el Consejo de la Unión Europea?",
+	"respuesta": "Con arreglo al sistema de doble mayoría, se alcanza la mayoría cualificada cuando al menos el 55 % de los Estados miembros (al menos 16 países) que representan al menos el 65 % de la población de la UE apoyan una propuesta. La minoría de bloqueo debe estar compuesta por al menos cuatro Estados miembros que representen al menos el 35 % de la población de la UE.",
+	"página en la versión inglesa": "69"
+	},
+	{
+	"pregunta": "¿Qué es el Parlamento Europeo y cómo evolucionó?",
+	"respuesta": "El Parlamento Europeo representa a los pueblos de los Estados miembros de la UE. Evolucionó a partir de la Asamblea Común de la CECA, la Asamblea de la CEE y la Asamblea de Euratom, y adoptó oficialmente el nombre de 'Parlamento Europeo' con el Tratado de Maastricht.",
+	"página en la versión inglesa": "59"
+	},
+	{
+	"pregunta": "¿Cómo se eligen los miembros del Parlamento Europeo (eurodiputados)?",
+	"respuesta": "Los eurodiputados son elegidos directamente por los ciudadanos de la UE cada cinco años con arreglo a normas que garantizan la elección general directa, la representación proporcional, el sufragio libre y secreto y la igualdad entre hombres y mujeres, correspondiendo a cada Estado miembro regular los procedimientos específicos.",
+	"página en la versión inglesa": "61"
+	},
+	{
+	"pregunta": "¿Qué poderes legislativos tiene el Parlamento Europeo?",
+	"respuesta": "El Parlamento Europeo actúa como colegislador con el Consejo en el marco del procedimiento legislativo ordinario, que exige el acuerdo de ambas instituciones para adoptar la legislación de la Unión. Dispone asimismo de importantes poderes presupuestarios y aprueba los principales acuerdos internacionales.",
+	"página en la versión inglesa": "63"
+	},
+	{
+	"pregunta": "¿Qué funciones de supervisión ejerce el Parlamento Europeo?",
+	"respuesta": "El Parlamento supervisa a la Comisión, puede aprobar una moción de censura que obligue a su dimisión, crea comisiones especiales de investigación, tramita las peticiones de los ciudadanos y nombra al Defensor del Pueblo Europeo para investigar casos de mala administración en las instituciones de la Unión.",
+	"página en la versión inglesa": "63 & 65"
+	},
+	{
+	"pregunta": "¿Dónde tiene su sede el Parlamento Europeo?",
+	"respuesta": "La sede del Parlamento Europeo está en Estrasburgo, donde se celebran 12 sesiones plenarias mensuales. Se celebran sesiones adicionales en Bruselas, y su Secretaría General tiene su sede en Luxemburgo, lo que da lugar a un costoso sistema de desplazamientos entre las tres ciudades.",
+	"página en la versión inglesa": "65"
+	},
+	{
+  	"pregunta": "¿Qué es el procedimiento legislativo ordinario en la UE y cómo se introdujo?", 
+  	"respuesta": "El procedimiento legislativo ordinario, establecido por el Tratado de Lisboa (artículo 289, apartado 1, TFUE), es el método estándar para adoptar actos legislativos de la UE. Evolucionó a partir del anterior procedimiento de codecisión e implica la adopción conjunta por el Parlamento Europeo y el Consejo.",
+  	"página en la versión inglesa": "111"
+	},
+	{
+  	"pregunta": "¿Cuáles son los pasos clave del procedimiento legislativo ordinario de la UE?",
+  	"respuesta": "Los pasos clave son: (1) la Comisión propone la legislación; (2) primera lectura por el Parlamento y el Consejo, que puede dar lugar a la adopción o a nuevas enmiendas; (3) segunda lectura y posibles enmiendas; (4) si persisten los desacuerdos, se constituye un comité de conciliación que busca un texto común; (5) tercera lectura y adopción o rechazo final por el Parlamento y el Consejo.",
+  	"página en la versión inglesa": "112–115"
+	},
+	{
+  	"pregunta": "¿Qué es el procedimiento legislativo especial en la UE?",
+  	"respuesta": "El procedimiento legislativo especial se aplica en casos específicos en los que el Consejo o el Parlamento adoptan un acto jurídico con la participación del otro, pero no en pie de igualdad. Incluye variantes como la consulta, la aprobación y la toma de decisiones sin la participación del Parlamento.",
+  	"página en la versión inglesa": "116"
+	},
+	{
+  	"pregunta": "¿Cuál es la diferencia entre actos delegados y actos de ejecución en el Derecho de la UE?",
+  	"respuesta": "Los actos delegados (artículo 290 TFUE) permiten a la Comisión modificar o completar elementos no esenciales de los actos legislativos. Los actos de ejecución (artículo 291 TFUE) sirven para garantizar la aplicación uniforme del Derecho de la UE y se adoptan bajo el control de los Estados miembros, generalmente a través de comités de comitología.",
+  	"página en la versión inglesa": "118–119"
+	},
+	{
+  	"pregunta": "¿Qué función desempeña el Comité de Conciliación en el proceso legislativo de la UE?",
+  	"respuesta": "El Comité de Conciliación, compuesto por representantes del Parlamento y del Consejo en igual número, se convoca cuando persisten los desacuerdos tras la segunda lectura. Su objetivo es alcanzar un texto común en un plazo de seis semanas; si lo consigue, ambas instituciones deben adoptarlo en una tercera lectura.",
+  	"página en la versión inglesa": "114–115"
+	},
+	{
+  	"pregunta": "¿Cuáles son los principales tipos de instrumentos jurídicos de la UE y sus efectos jurídicos?",
+  	"respuesta": "Los principales tipos de instrumentos jurídicos de la UE son los reglamentos, las directivas, las decisiones (con y sin destinatario), las recomendaciones y los dictámenes. Los reglamentos y las decisiones son directamente aplicables y vinculantes en su totalidad. Las directivas son vinculantes en cuanto al resultado que debe alcanzarse, pero requieren transposición nacional. Las recomendaciones y los dictámenes no son vinculantes.",
+  	"página en la versión inglesa": "99"
+	},
+	{
+    	"pregunta": "¿Cuáles son las dos características definitorias de los reglamentos de la UE?",
+    	"respuesta": "En primer lugar, los reglamentos tienen un 'carácter de la Unión', lo que significa que se aplican de manera uniforme en todos los Estados miembros y no pueden aplicarse de forma selectiva. En segundo lugar, poseen 'aplicabilidad directa', lo que significa que no requieren transposición nacional y confieren derechos y obligaciones directamente a los particulares.",
+    	"página en la versión inglesa": "100"
+  	},
+  	{
+    	"pregunta": "¿En qué se diferencian las directivas de los reglamentos en el Derecho de la UE?",
+    	"respuesta": "Las directivas tienen por objeto la armonización y no la unificación. Son vinculantes en cuanto al resultado, pero permiten a los Estados miembros cierto margen de discrecionalidad en la forma de incorporarlas al Derecho nacional, teniendo en cuenta las estructuras jurídicas y económicas internas.",
+    	"página en la versión inglesa": "101"
+  	},
+  	{
+    	"pregunta": "¿En qué condiciones pueden tener efecto directo las directivas?",
+    	"respuesta": "Las directivas pueden tener efecto directo vertical si sus disposiciones son claras y precisas, incondicionales, no dejan margen de discrecionalidad a las autoridades nacionales y ha transcurrido el plazo de transposición. Sin embargo, no tienen efecto directo horizontal entre particulares.",
+    	"página en la versión inglesa": "103–104"
+  	},
+	{
+    	"pregunta": "¿Qué derecho fundamental garantiza la UE en materia de tutela judicial?",
+    	"respuesta": "La UE garantiza a los particulares el derecho a la tutela judicial efectiva de los derechos derivados del Derecho de la UE, tal como se recoge en el artículo 47 de la Carta de los Derechos Fundamentales. Este principio tiene sus raíces en las tradiciones constitucionales comunes y en el CEDH, y es defendido por el Tribunal de Justicia y el Tribunal General en virtud del artículo 19, apartado 1, TUE.",
+    	"página en la versión inglesa": "120"
+  	},
+  	{
+    	"pregunta": "¿En qué consisten los procedimientos por incumplimiento del Tratado en virtud del artículo 258 TFUE?",
+    	"respuesta": "Los procedimientos por incumplimiento del Tratado determinan si un Estado miembro ha incumplido una obligación derivada del Derecho de la Unión. Iniciados generalmente por la Comisión, incluyen un procedimiento previo y pueden dar lugar a una sentencia del TJUE que exija el cumplimiento. Si el Estado miembro sigue sin cumplir, una segunda sentencia puede imponer multas en virtud del artículo 260 TFUE.",
+    	"página en la versión inglesa": "120"
+  	},
+  	{
+    	"pregunta": "¿En qué consisten los recursos de anulación con arreglo al artículo 263 TFUE?",
+    	"respuesta": "Los recursos de anulación proporcionan control judicial de los actos institucionales de la UE con efectos jurídicos vinculantes. Si bien los Estados miembros y las instituciones de la UE pueden interponerlos ampliamente, los particulares solo pueden hacerlo si el acto va dirigido a ellos o les afecta directa e individualmente. Desde el Tratado de Lisboa, también pueden impugnar actos reglamentarios que les afecten directamente y que no requieran medidas de ejecución.",
+    	"página en la versión inglesa": "122"
+  	},
+  	{
+    	"pregunta": "¿Qué laguna jurídica vino a colmar la posibilidad de impugnar los 'actos reglamentarios'?",
+    	"respuesta": "Antes de la reforma del Tratado de Lisboa, los particulares carecían de recursos efectivos cuando se veían directamente afectados por actos de la UE sin medidas nacionales de ejecución. El artículo 263, apartado 4, TFUE abordó esta cuestión permitiendo impugnar los actos reglamentarios que afecten directamente a los particulares y no impliquen medidas de ejecución, cerrando así en parte la laguna de protección jurídica puesta de relieve en el asunto Jégo-Quéré.",
+    	"página en la versión inglesa": "122–123"
+  	},
+  	{
+    	"pregunta": "¿Cómo han interpretado los tribunales el término 'actos reglamentarios'?",
+    	"respuesta": "En el asunto Inuit Tapiriit Kanatami, el Tribunal General interpretó los 'actos reglamentarios' de manera restrictiva como actos de aplicación general que no son actos legislativos. Esto incluye los actos delegados y de ejecución, así como determinadas directivas y decisiones, pero no los actos adoptados mediante el procedimiento legislativo. El TJUE confirmó esta interpretación restrictiva en su sentencia de 2013.",
+    	"página en la versión inglesa": "123"
+  	},
+  	{
+    	"pregunta": "¿Cuál es el efecto jurídico de un recurso de anulación estimado ante el TJUE o el Tribunal General?",
+    	"respuesta": "Si se estima un recurso de anulación, el TJUE o el Tribunal General podrán declarar nulo el acto impugnado con efecto retroactivo. No obstante, en determinadas circunstancias, la anulación podrá surtir efecto únicamente a partir de la fecha de la sentencia, salvo que sea necesario para salvaguardar los derechos del demandante.",
+    	"página en la versión inglesa": "124"
+  	},
+  	{
+    	"pregunta": "¿En qué consisten los recursos por omisión con arreglo al artículo 265 TFUE?",
+    	"respuesta": "Estos recursos abordan situaciones en las que una institución de la UE omite actuar como exigen los Tratados. Los ciudadanos, las empresas o las instituciones pueden presentar recursos tras una solicitud previa. El Tribunal puede declarar ilícita la omisión y la institución queda obligada a adoptar las medidas necesarias para cumplir, pero el Tribunal no puede ordenar una acción específica.",
+    	"página en la versión inglesa": "124"
+  	},
+  	{
+    	"pregunta": "¿Cuáles son los requisitos para que prospere una acción de indemnización contra la UE en virtud de los artículos 268 y 340 TFUE?",
+    	"respuesta": "Para que prospere, el demandante debe demostrar: (1) un acto ilícito de una institución de la UE o de un funcionario; (2) un daño real sufrido; y (3) un nexo causal entre el acto y el daño. No se requiere intención ni negligencia, y el acto ilícito debe implicar una infracción grave del Derecho de la Unión.",
+    	"página en la versión inglesa": "124–125"
+ 	},
+ 	{
+    	"pregunta": "¿Cuál es el objeto y el alcance de los procedimientos de remisión prejudicial con arreglo al artículo 267 TFUE?",
+    	"respuesta": "Las cuestiones prejudiciales permiten a los tribunales nacionales solicitar al TJUE que interprete el Derecho de la Unión o examine la validez de los actos de la Unión. Esto garantiza una interpretación uniforme en todos los Estados miembros y contribuye a proteger los derechos individuales. Las resoluciones del TJUE son vinculantes para el tribunal remitente e influyentes en casos futuros.",
+    	"página en la versión inglesa": "126–129"
+  	},
+	{
+    	"pregunta": "¿Cuáles son las dos categorías principales de decisiones de la UE con arreglo al artículo 288, apartado 4, TFUE?",
+    	"respuesta": "Las decisiones de la UE se dividen en aquellas que especifican sus destinatarios y las decisiones generales sin destinatarios especificados. Las primeras son vinculantes únicamente para los expresamente designados y regulan con frecuencia casos individuales, mientras que las segundas se aplican de manera general y abstracta, pero sin sujetos claramente identificados.",
+    	"página en la versión inglesa": "105–106"
+  	},
+  	{
+    	"pregunta": "¿En qué se distingue una decisión de un reglamento o una directiva en el Derecho de la UE?",
+    	"respuesta": "Una decisión se distingue de un reglamento por su aplicabilidad individual, al ser vinculante únicamente para sus destinatarios. Se diferencia de una directiva en que es vinculante en su totalidad y directamente aplicable a sus destinatarios sin necesidad de aplicación nacional.",
+    	"página en la versión inglesa": "106"
+  	},
+  	{
+    	"pregunta": "¿Cuál es el papel de las recomendaciones y los dictámenes en el Derecho de la UE?",
+    	"respuesta": "Las recomendaciones y los dictámenes son instrumentos no vinculantes que permiten a las instituciones de la UE expresar sus posiciones a los Estados miembros o a los particulares. Tienen importancia política y moral y pueden tener efectos jurídicos indirectos, especialmente cuando son preparatorios de actos vinculantes o cuando generan expectativas legítimas.",
+    	"página en la versión inglesa": "108"
+  	},
+  	{
+  	"pregunta": "¿Cuál es la función de las resoluciones, las declaraciones y los programas de acción de la UE?",
+    	"respuesta": "Las resoluciones expresan la voluntad política común y contribuyen a orientar el trabajo del Consejo. Las declaraciones aclaran posiciones en la toma de decisiones o comunican principios de manera amplia. Los programas de acción, generalmente elaborados por la Comisión o el Consejo, describen las actividades legislativas planificadas y sus objetivos, con diferente grado de obligatoriedad según las disposiciones del Tratado.",
+    	"página en la versión inglesa": "109–110"
+  	},
+  	{
+    	"pregunta": "¿Qué son los Libros Blancos y los Libros Verdes en el contexto de la UE?",
+    	"respuesta": "Los Libros Blancos contienen propuestas políticas concretas de la Comisión y pueden servir de base para iniciativas legislativas. Los Libros Verdes estimulan el debate y la consulta pública sobre cuestiones específicas y pueden dar lugar a Libros Blancos o a desarrollos legislativos.",
+    	"página en la versión inglesa": "110"
+  	},
+  	{
+    	"pregunta": "¿Cuál es el principio de atribución específica de competencias en la UE?",
+    	"respuesta": "La UE y sus instituciones solo tienen las competencias que les atribuyen expresamente los tratados; no pueden determinar sus propias competencias. Este principio, recogido en el artículo 2 TFUE, garantiza que las competencias no atribuidas a la UE permanezcan en manos de los Estados miembros, especialmente en ámbitos sensibles como la seguridad nacional.",
+    	"página en la versión inglesa": "54"
+  	},
+  	{
+    	"pregunta": "¿Cuáles son las tres categorías principales de competencias de la UE?",
+    	"respuesta": "Las competencias de la UE se dividen en: (1) competencias exclusivas, en las que solo la UE puede legislar (por ejemplo, unión aduanera, política monetaria para la zona del euro); (2) competencias compartidas, en las que tanto la UE como los Estados miembros pueden legislar (por ejemplo, mercado interior, medio ambiente); y (3) competencias de apoyo, en las que la UE solo puede apoyar, coordinar o complementar la acción de los Estados miembros (por ejemplo, educación, cultura).",
+    	"página en la versión inglesa": "54–55"
+  	},
+  	{
+    	"pregunta": "¿Cuál es el objeto de la cláusula de flexibilidad (artículo 352 TFUE)?",
+    	"respuesta": "La cláusula de flexibilidad permite a la UE actuar cuando sea necesario para alcanzar los objetivos del Tratado en ámbitos en los que no se dispone de una competencia específica. Si bien antes se utilizaba para hacer frente a necesidades imprevistas, como la protección del medio ambiente, su uso práctico ha disminuido a medida que se han ido codificando competencias más específicas. Su aplicación requiere la aprobación del Parlamento Europeo.",
+    	"página en la versión inglesa": "55"
+  	},
+  	{
+    	"pregunta": "¿Cuáles son los principios de subsidiariedad y proporcionalidad en el Derecho de la UE?",
+    	"respuesta": "La subsidiariedad garantiza que la UE actúe únicamente cuando los objetivos no puedan alcanzarse de manera suficiente por los Estados miembros. La proporcionalidad garantiza que la acción de la UE no exceda de lo necesario para alcanzar sus objetivos. Ambos principios están consagrados en el artículo 5 TUE y orientan la intensidad y la forma de la acción legislativa de la UE.",
+    	"página en la versión inglesa": "56"
+  	},
+  	{
+    	"pregunta": "¿Cómo pueden los parlamentos nacionales garantizar el cumplimiento de los principios de subsidiariedad y proporcionalidad?",
+    	"respuesta": "Los parlamentos nacionales pueden emitir dictámenes motivados sobre las propuestas legislativas de la UE en un plazo de ocho semanas si consideran que vulneran la subsidiariedad o la proporcionalidad. Si un tercio de los votos apoya la objeción, la Comisión debe revisar la propuesta. Si una mayoría en el Consejo o en el Parlamento está de acuerdo, la propuesta se retira.",
+    	"página en la versión inglesa": "57"
+  	},
+	{
+  	"pregunta": "¿Cómo ha evolucionado el proceso legislativo en la UE a lo largo del tiempo?",
+  	"respuesta": "En un principio, el Consejo, que representa a los gobiernos de los Estados miembros, desempeñaba el papel principal en la elaboración de la legislación de la UE. Con el tiempo, a medida que se profundizó en la integración, el papel del Parlamento Europeo se fue ampliando hasta adquirir finalmente poderes de codecisión con el Consejo. El Tratado de Lisboa reestructuró aún más este proceso, estableciendo el procedimiento legislativo ordinario como norma general.",
+  	"página en la versión inglesa": "111"
+	},
+	{
+  	"pregunta": "¿Cuáles son los dos principales tipos de procedimientos legislativos en la UE?",
+  	"respuesta": "Los dos principales tipos de procedimientos legislativos son: (1) el procedimiento legislativo ordinario (artículo 289, apartado 1, TFUE), en el que el Parlamento Europeo y el Consejo comparten el poder legislativo, y (2) el procedimiento legislativo especial (artículo 289, apartado 2, TFUE), en el que el Parlamento Europeo y el Consejo adoptan actos legislativos con distintos niveles de participación.",
+  	"página en la versión inglesa": "111"
+	},
+	{
+  	"pregunta": "¿Qué ocurre durante la primera lectura en el Parlamento Europeo y el Consejo?",
+  	"respuesta": "Durante la primera lectura, el Parlamento Europeo debate la propuesta de la Comisión y la acepta, rechaza o enmienda. Si el Parlamento aprueba la propuesta, el acto queda adoptado. Si el Consejo no está de acuerdo con el Parlamento, le comunica su posición. El proceso puede completarse con frecuencia en esta fase mediante trílogos informales.",
+  	"página en la versión inglesa": "113"
+	},
+	{
+  	"pregunta": "¿Qué es el procedimiento de conciliación en el proceso legislativo de la UE?",
+  	"respuesta": "El procedimiento de conciliación se inicia cuando el Consejo y el Parlamento Europeo no logran ponerse de acuerdo sobre una propuesta legislativa tras la segunda lectura. Un Comité de Conciliación, integrado por representantes de ambas instituciones, trabaja para encontrar un texto de compromiso en un plazo de seis semanas. Si lo consigue, el texto conjunto es aprobado por ambas instituciones; en caso contrario, se considera que la propuesta no ha sido adoptada.",
+  	"página en la versión inglesa": "114–115"
+	},
+	{
+  	"pregunta": "¿Qué ocurre tras la aprobación de un acto legislativo en la UE?",
+  	"respuesta": "Una vez aprobado el acto legislativo, es firmado por los Presidentes del Parlamento Europeo y del Consejo. El acto se publica a continuación en el Diario Oficial de la Unión Europea o se notifica a sus destinatarios específicos, según proceda. El acto entra en vigor en todas las lenguas de la UE, garantizando una aplicación uniforme en todos los Estados miembros.",
+  	"página en la versión inglesa": "115"
+	},
+	{
+  	"pregunta": "¿Cuál es el principio de aplicabilidad directa en el Derecho de la Unión?",
+  	"respuesta": "El principio de aplicabilidad directa significa que el Derecho de la Unión confiere derechos e impone obligaciones no solo a las instituciones de la Unión y a los Estados miembros, sino también a los ciudadanos de la Unión. El Tribunal de Justicia ha hecho cumplir este principio a pesar de la resistencia inicial de algunos Estados miembros, garantizando la existencia del ordenamiento jurídico de la UE.",
+  	"página en la versión inglesa": "137"
+	},
+	{
+  	"pregunta": "¿Qué ocurre cuando el Derecho de la Unión entra en conflicto con el derecho nacional?",
+  	"respuesta": "Cuando el Derecho de la Unión entra en conflicto con el derecho nacional, el Derecho de la Unión debe prevalecer. El Tribunal de Justicia estableció el principio de primacía del Derecho de la Unión, lo que significa que cualquier disposición nacional que entre en conflicto con el Derecho de la Unión queda desplazada y no debe aplicarse.",
+  	"página en la versión inglesa": "139"
+	},
+	{
+  	"pregunta": "¿Cuál es el principio de primacía del Derecho de la Unión?",
+  	"respuesta": "El principio de primacía del Derecho de la Unión significa que este prevalece sobre el derecho nacional en caso de conflicto. Este principio fue confirmado en el asunto Costa contra ENEL, en el que el Tribunal declaró que el Derecho de la Unión no solo es superior al derecho nacional, sino que también impide que se apruebe legislación nacional salvo que sea compatible con el Derecho de la Unión.",
+  	"página en la versión inglesa": "140"
+	},
+	{
+  	"pregunta": "¿Cuál es el principio de interpretación del derecho nacional conforme al Derecho de la Unión?",
+  	"respuesta": "Para evitar conflictos entre el Derecho de la Unión y el derecho nacional, todos los órganos del Estado deben interpretar el derecho nacional de conformidad con el Derecho de la Unión. La obligación de hacerlo fue establecida por primera vez por el Tribunal de Justicia en 1984 en el asunto Von Colson y Kamann.",
+  	"página en la versión inglesa": "141"
+	},
+	{
+  	"pregunta": "¿Cuál es el papel de los tribunales nacionales en la interpretación del derecho nacional conforme a las directivas?",
+  	"respuesta": "Los tribunales nacionales están obligados a interpretar el derecho nacional conforme a las directivas para garantizar que los Estados miembros cumplan plenamente sus obligaciones. Esta interpretación asegura la uniformidad y evita diferencias en la aplicación de las leyes armonizadas de la Unión a nivel nacional.",
+  	"página en la versión inglesa": "143"
+	},
+	{
+  	"pregunta": "¿Cuáles son los límites de la interpretación del derecho nacional conforme al Derecho de la Unión?",
+  	"respuesta": "Los límites de la interpretación del derecho nacional conforme al Derecho de la Unión se plantean cuando el derecho nacional tiene una redacción inequívoca que no admite otra interpretación. El derecho nacional no puede interpretarse de forma contraria a su texto claro, aunque exista una obligación derivada del Derecho de la Unión. Si una directiva no ha sido transpuesta al derecho nacional, el conflicto debe resolverse mediante un procedimiento por incumplimiento de las obligaciones derivadas del Tratado.",
+  	"página en la versión inglesa": "143"
+	},
+	{
+  	"pregunta": "¿Qué tareas se encomiendan a la UE?",
+  	"respuesta": "La UE tiene encomendadas una amplia gama de tareas que se asemejan al orden constitucional de un Estado, incluidas las acciones económicas, sociales y políticas. Estas tareas no están definidas de manera estricta como las de las organizaciones internacionales, sino que constituyen atributos esenciales de la condición de Estado.",
+  	"página en la versión inglesa": "47"
+	},
+	{
+  	"pregunta": "¿En qué se centra la actividad económica de la UE?",
+  	"respuesta": "Las tareas económicas de la UE se centran en establecer un mercado común que unifique los mercados nacionales de los Estados miembros. Esto permite que los bienes y servicios se vendan en las mismas condiciones, y los ciudadanos de la UE tienen libre acceso al mercado. El objetivo de completar el mercado interior en 1992 se ha cumplido en gran medida.",
+  	"página en la versión inglesa": "47"
+	},
+	{
+  	"pregunta": "¿Qué papel desempeña la UE en la coordinación de la política económica?",
+  	"respuesta": "La UE no establece una política económica europea, sino que coordina las políticas económicas nacionales para evitar efectos negativos sobre el mercado único. Esto se garantiza mediante el Pacto de Estabilidad y Crecimiento, que establece criterios para la política presupuestaria. El incumplimiento de estos criterios puede dar lugar a sanciones.",
+  	"página en la versión inglesa": "49"
+	},
+	{
+	"pregunta": "¿Qué es el Semestre Europeo?",
+  	"respuesta": "El Semestre Europeo es un ciclo en el que los Estados miembros de la UE coordinan sus políticas económicas y fiscales. Se desarrolla durante los primeros 6 meses del año y tiene como objetivo garantizar unas finanzas públicas saneadas, fomentar el crecimiento económico y prevenir los desequilibrios macroeconómicos excesivos.",
+  	"página en la versión inglesa": "49"
+	},
+	{
+  	"pregunta": "¿Cómo afronta la UE las crisis económicas?",
+  	"respuesta": "La UE ha reforzado la cooperación en materia de política económica durante las crisis, especialmente entre 2010 y 2012. Esto dio lugar a la creación de un mecanismo de crisis permanente, que incluye medidas como mecanismos de corrección automáticos, coordinación de alto nivel y un Semestre Europeo, para salvaguardar la unión económica y monetaria.",
+  	"página en la versión inglesa": "49"
+	},
+	{
+  	"pregunta": "¿Cuál es la función de la UE en materia de política monetaria?",
+  	"respuesta": "La función de la UE en materia de política monetaria incluye la introducción de una moneda única, el euro, y la gestión centralizada de los asuntos monetarios. El euro se introdujo el 1 de enero de 1999 y sustituyó a las monedas nacionales de 12 Estados miembros el 1 de enero de 2002.",
+  	"página en la versión inglesa": "51"
+	},
+	{
+  	"pregunta": "¿Qué es el Mecanismo Europeo de Estabilidad (MEDE)?",
+  	"respuesta": "El MEDE, creado en 2013, proporciona asistencia financiera a los Estados miembros de la zona del euro en condiciones estrictas, incluida la consolidación fiscal. Cuenta con una capacidad de préstamo efectiva de 500 000 millones de euros y contribuye a defender el euro durante las crisis.",
+  	"página en la versión inglesa": "51"
+	},
+	{
+  	"pregunta": "¿Cuáles son los demás ámbitos de política económica de la UE?",
+  	"respuesta": "Además de la política económica y monetaria, la UE tiene responsabilidades en ámbitos como la política agrícola y pesquera, la política de transportes, la política de consumidores, la política estructural y de cohesión, la investigación y el desarrollo, la política espacial, la política medioambiental, la política sanitaria, la política comercial y la política energética.",
+  	"página en la versión inglesa": "52"
+	},
+	{
+  	"pregunta": "¿Cuál es el papel de la UE en materia de política social?",
+  	"respuesta": "La UE tiene como objetivo configurar la dimensión social del mercado único, garantizando que los beneficios de la integración económica sean compartidos. Las tareas clave incluyen proporcionar seguridad social a los trabajadores migrantes y promover estrategias de empleo para combatir el desempleo y fomentar la adaptabilidad de la mano de obra.",
+  	"página en la versión inglesa": "52"
+	},
+	{
+  	"pregunta": "¿Cuáles son las funciones políticas de la UE?",
+  	"respuesta": "Las funciones políticas de la UE incluyen el refuerzo de los derechos de ciudadanía de la Unión, la cooperación judicial en materia penal y la política exterior y de seguridad común. Estas funciones refuerzan los derechos de los ciudadanos y fomentan la cooperación internacional, la democracia y la paz.",
+  	"página en la versión inglesa": "53"
+	},
+	{
+  	"pregunta": "¿Cuál es la función de la UE en materia de política exterior y de seguridad común?",
+  	"respuesta": "La UE tiene como objetivo salvaguardar sus valores, seguridad e independencia, promover la democracia, los derechos humanos y la paz mundial, y establecer una defensa común. No obstante, la política exterior y de seguridad son ámbitos en los que los Estados miembros conservan la soberanía, lo que dificulta la plena coordinación a nivel de la UE.",
+  	"página en la versión inglesa": "53"
+	},
+	{
+  	"pregunta": "¿Cómo aborda la UE las cuestiones de justicia penal?",
+  	"respuesta": "La UE coopera en materia penal, especialmente en la lucha contra la delincuencia organizada, la trata de personas y otros delitos graves. Ha creado instrumentos como Europol, Eurojust y la orden de detención europea para facilitar la cooperación transfronteriza y mejorar la aplicación de la ley.",
+  	"página en la versión inglesa": "53"
+	},
+	{
+      	"pregunta": "¿Cuál es la composición de la Comisión Europea?",
+      	"respuesta": "La Comisión Europea está compuesta por 28 miembros, uno por cada Estado miembro, siendo cada miembro un Comisario responsable de funciones específicas. La Comisión está presidida por un Presidente, que dispone de competencias significativas, como impartir orientaciones políticas a la Comisión y decidir su organización interna. El Presidente nombra asimismo al Primer Vicepresidente y a los demás Vicepresidentes.",
+      	"página en la versión inglesa": 73
+    	},
+    	{
+      	"pregunta": "¿Cómo se nombran los miembros de la Comisión Europea?",
+      	"respuesta": "El Presidente de la Comisión Europea es propuesto por el Consejo Europeo y debe ser elegido por el Parlamento Europeo. Tras la elección del Presidente, el Consejo nombra a los demás miembros de la Comisión, a propuesta de los Estados miembros. Este proceso incluye consultas y audiencias, con la aprobación del Parlamento. Los miembros son nombrados por un mandato de 5 años.",
+      	"página en la versión inglesa": 73
+    	},
+    	{
+      	"pregunta": "¿Qué función desempeña el Presidente de la Comisión Europea?",
+      	"respuesta": "El Presidente de la Comisión Europea ocupa una posición destacada en el seno de la Comisión. Fija la dirección general del trabajo de la Comisión y decide su organización interna. El Presidente es responsable de garantizar que la Comisión actúe de manera coherente y eficiente, siguiendo el principio de colegialidad. El Presidente también tiene la facultad de redistribuir las responsabilidades entre los Comisarios y puede solicitar la dimisión de un Comisario si es necesario.",
+      	"página en la versión inglesa": 73
+    	},
+    	{
+      	"pregunta": "¿Cuál es el proceso de elección del Presidente de la Comisión?",
+      	"respuesta": "El proceso de elección implica que el Consejo Europeo proponga un candidato a la Presidencia, que a continuación es elegido por el Parlamento Europeo. El proceso está influenciado por las elecciones al Parlamento Europeo, en las que los grupos políticos que tienen mayoría en el Parlamento pueden influir significativamente en la selección. Tras la elección del Presidente, el Consejo nombra a los demás miembros de la Comisión, y el Parlamento debe aprobar al equipo en su conjunto.",
+      	"página en la versión inglesa": 74
+    	},
+    	{
+      	"pregunta": "¿Cuáles son las principales funciones de la Comisión Europea?",
+      	"respuesta": "La Comisión Europea tiene varias responsabilidades clave: Es el motor de la política de la UE, proponiendo y elaborando la legislación para el Consejo y demás instituciones de la UE. Actúa como guardiana del Derecho de la Unión, supervisando la aplicación de la legislación de la UE por los Estados miembros y adoptando medidas legales cuando es necesario. La Comisión representa los intereses de la Unión, velando por el cumplimiento de las políticas de la Unión y mediando en las negociaciones entre los Estados miembros. También tiene limitadas funciones ejecutivas, especialmente en ámbitos como el Derecho de la competencia y la gestión presupuestaria.",
+      	"página en la versión inglesa": 77
+    	},
+    	{
+      	"pregunta": "¿Qué significa que la Comisión Europea sea la 'guardiana del Derecho de la Unión'?",
+      	"respuesta": "Como guardiana del Derecho de la Unión, la Comisión Europea garantiza que los Estados miembros apliquen correctamente la legislación de la UE. Si un Estado miembro no cumple el Derecho de la UE, la Comisión puede incoar un procedimiento por incumplimiento y remitir el asunto al Tribunal de Justicia. También tiene autoridad para imponer sanciones, en particular en ámbitos como el Derecho de la competencia.",
+      	"página en la versión inglesa": 77
+    	},
+    	{
+      	"pregunta": "¿Cuál es el papel de la Comisión Europea en la representación de los intereses de la Unión?",
+      	"respuesta": "La Comisión actúa como principal representante de los intereses de la Unión en las negociaciones con los Estados miembros. Trabaja para garantizar el cumplimiento de las políticas de la Unión y se esfuerza por encontrar soluciones de compromiso cuando es necesario. Gracias a su carácter neutral e imparcial, la Comisión está bien posicionada para actuar como mediadora entre los Estados miembros durante las negociaciones.",
+      	"página en la versión inglesa": 77
+    	},
+    	{
+      	"pregunta": "¿Qué funciones ejecutivas desempeña la Comisión Europea?",
+      	"respuesta": "La Comisión Europea ejerce varias funciones ejecutivas, entre las que se incluyen la administración del Derecho de la competencia, en el que tiene autoridad para investigar, aprobar o prohibir determinadas prácticas e imponer sanciones. Asimismo, supervisa el presupuesto de la UE y los Fondos Estructurales, garantizando la adecuada asignación y ejecución de los recursos financieros. Aunque la Comisión dispone de cierta autoridad ejecutiva, los Estados miembros son los principales responsables de aplicar las normas de la UE a nivel nacional.",
+      	"página en la versión inglesa": 77
+    	},
+ 	{
+      	"pregunta": "¿Cuál es la función del Alto Representante de la Unión para Asuntos Exteriores y Política de Seguridad?",
+      	"respuesta": "El Alto Representante de la Unión para Asuntos Exteriores y Política de Seguridad desempeña un papel destacado tanto en el Consejo como en la Comisión. Preside el Consejo de Asuntos Exteriores y actúa como Vicepresidente de la Comisión responsable de asuntos exteriores. Aunque en un principio se previó que el cargo fuera el de ministro de Asuntos Exteriores de la UE, ha evolucionado hacia un papel más sólido y amplio, que supervisa las relaciones exteriores y la política de seguridad de la UE.",
+      	"página en la versión inglesa": 72
+    	},
+    	{
+      	"pregunta": "¿Cómo se nombra al Alto Representante de la Unión para Asuntos Exteriores y Política de Seguridad?",
+      	"respuesta": "El Alto Representante es nombrado por el Consejo Europeo, por mayoría cualificada, con el acuerdo del Presidente de la Comisión. Esto garantiza que tanto el Consejo como la Comisión tengan voz en la selección del Alto Representante, lo que refleja la importancia del cargo en la política exterior de la UE.",
+      	"página en la versión inglesa": 72
+    	},
+        ];
+
+        // Variables para estadísticas
+        let stats = {
+            totalQuestions: 0,
+            confidence: {
+                high: 0,
+                medium: 0,
+                low: 0
+            },
+            results: {
+                correct: 0,
+                partially: 0,
+                incorrect: 0
+            },
+            calibration: {
+                matches: 0
+            }
+        };
+        
+        // Variables para el flujo del quiz
+        let initialEvaluation = "";
+        let currentQuestion = null;
+        let confidenceSelected = false;
+        let resultSelected = false;
+        
+        // Cargar estadísticas guardadas si existen
+        function loadStats() {
+            const savedStats = localStorage.getItem('euLawQuizStats');
+            if (savedStats) {
+                stats = JSON.parse(savedStats);
+                updateStatsDisplay();
+            }
+        }
+        
+        // Guardar estadísticas
+        function saveStats() {
+            localStorage.setItem('euLawQuizStats', JSON.stringify(stats));
+        }
+        
+        // Actualizar la visualización de estadísticas
+        function updateStatsDisplay() {
+            // Actualizar contadores
+            document.getElementById('totalQuestions').textContent = stats.totalQuestions;
+            
+            // Confianza
+            document.getElementById('highConfidence').textContent = stats.confidence.high;
+            document.getElementById('mediumConfidence').textContent = stats.confidence.medium;
+            document.getElementById('lowConfidence').textContent = stats.confidence.low;
+            
+            // Resultados
+            document.getElementById('correctAnswers').textContent = stats.results.correct;
+            document.getElementById('partialAnswers').textContent = stats.results.partially;
+            document.getElementById('incorrectAnswers').textContent = stats.results.incorrect;
+            
+            // Cálculo de precisión
+            const totalResultQuestions = stats.results.correct + stats.results.partially + stats.results.incorrect;
+            let accuracy = 0;
+            if (totalResultQuestions > 0) {
+                accuracy = Math.round(((stats.results.correct + (stats.results.partially * 0.5)) / totalResultQuestions) * 100);
+            }
+            
+            // Actualizar barra de precisión
+            const accuracyBar = document.getElementById('accuracyBar');
+            accuracyBar.style.width = accuracy + '%';
+            document.getElementById('accuracyText').textContent = accuracy + '%';
+            
+            // Color de la barra de precisión
+            if (accuracy >= 70) {
+                accuracyBar.className = 'progress-fill green';
+            } else if (accuracy >= 40) {
+                accuracyBar.className = 'progress-fill yellow';
+            } else {
+                accuracyBar.className = 'progress-fill red';
+            }
+            
+            // Cálculo de calibración (qué tan bien se autoevalúa)
+            let calibration = 0;
+            if (stats.totalQuestions > 0) {
+                calibration = Math.round((stats.calibration.matches / stats.totalQuestions) * 100);
+            }
+            
+            // Actualizar barra de calibración
+            const calibrationBar = document.getElementById('calibrationBar');
+            calibrationBar.style.width = calibration + '%';
+            document.getElementById('calibrationText').textContent = calibration + '%';
+            
+            // Color de la barra de calibración
+            if (calibration >= 70) {
+                calibrationBar.className = 'progress-fill green';
+            } else if (calibration >= 40) {
+                calibrationBar.className = 'progress-fill yellow';
+            } else {
+                calibrationBar.className = 'progress-fill red';
+            }
+        }
+        
+        // Limpiar estadísticas
+        function clearStats() {
+            stats = {
+                totalQuestions: 0,
+                confidence: {
+                    high: 0,
+                    medium: 0,
+                    low: 0
+                },
+                results: {
+                    correct: 0,
+                    partially: 0,
+                    incorrect: 0
+                },
+                calibration: {
+                    matches: 0
+                }
+            };
+            saveStats();
+            updateStatsDisplay();
+        }
+
+        // Array para almacenar el historial
+        let quizHistory = JSON.parse(localStorage.getItem('euLawQuizHistory')) || [];
+
+        function showQuestion() {
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            currentQuestion = questions[randomIndex]; // Asignamos la pregunta actual
+            document.getElementById("question").innerText = currentQuestion.pregunta;
+            document.getElementById("answer").innerHTML = "";
+            document.getElementById("answer").style.display = "none";
+            document.getElementById("userAnswer").value = ""; // Limpiar la respuesta anterior
+            
+            // Reiniciar todas las secciones de evaluación
+            document.getElementById("evaluationSection").style.display = "block";
+            document.getElementById("showAnswerButton").style.display = "none";
+            document.getElementById("postEvaluationSection").style.display = "none";
+            document.getElementById("evaluationResult").style.display = "none";
+            document.getElementById("nextQuestionBtn").style.display = "none";
+            
+            // Reiniciar estado de selección
+            initialEvaluation = "";
+            confidenceSelected = false;
+            resultSelected = false;
+            
+            // Quitar clase 'selected' de todos los botones
+            document.getElementById("confHigh").classList.remove("selected");
+            document.getElementById("confMedium").classList.remove("selected");
+            document.getElementById("confLow").classList.remove("selected");
+            
+            // Habilitar todos los botones de confianza
+            document.getElementById("confHigh").disabled = false;
+            document.getElementById("confMedium").disabled = false;
+            document.getElementById("confLow").disabled = false;
+        }
+
+        function selectEvaluation(level) {
+            // Si ya se seleccionó una opción, no hacer nada
+            if (confidenceSelected) return;
+            
+            initialEvaluation = level;
+            confidenceSelected = true;
+            
+            // Marcar el botón seleccionado y deshabilitar los otros
+            const buttons = {
+                "good": document.getElementById("confHigh"),
+                "partial": document.getElementById("confMedium"),
+                "bad": document.getElementById("confLow")
+            };
+            
+            // Añadir clase 'selected' al botón elegido
+            buttons[level].classList.add("selected");
+            
+            // Deshabilitar todos los botones de confianza
+            for (const key in buttons) {
+                if (key !== level) {
+                    buttons[key].disabled = true;
+                }
+            }
+            
+            // Actualizar estadísticas de confianza
+            if (level === "good") {
+                stats.confidence.high++;
+            } else if (level === "partial") {
+                stats.confidence.medium++;
+            } else if (level === "bad") {
+                stats.confidence.low++;
+            }
+            
+            saveStats();
+            updateStatsDisplay();
+            
+            console.log("User initial evaluation:", level);
+
+            // Mostrar el botón para ver la respuesta
+            document.getElementById("showAnswerButton").style.display = "block";
+        }
+
+        function showAnswer() {
+            if (currentQuestion) {
+                document.getElementById("answer").innerHTML = `Respuesta: ${currentQuestion.respuesta} <br><strong>Página:</strong> ${currentQuestion["página en la versión inglesa"]}`;
+                document.getElementById("answer").style.display = "block";
+                
+                // Mostrar la sección de evaluación posterior
+                document.getElementById("postEvaluationSection").style.display = "block";
+                
+                // Resetear el estado de selección de resultado
+                document.getElementById("resultCorrect").classList.remove("selected");
+                document.getElementById("resultPartial").classList.remove("selected");
+                document.getElementById("resultIncorrect").classList.remove("selected");
+                
+                document.getElementById("resultCorrect").disabled = false;
+                document.getElementById("resultPartial").disabled = false;
+                document.getElementById("resultIncorrect").disabled = false;
+            }
+        }
+        
+        function postEvaluation(accuracy) {
+            // Si ya se seleccionó una opción, no hacer nada
+            if (resultSelected) return;
+            
+            resultSelected = true;
+            
+            // Marcar el botón seleccionado y deshabilitar los otros
+            const buttons = {
+                "correct": document.getElementById("resultCorrect"),
+                "partially": document.getElementById("resultPartial"),
+                "incorrect": document.getElementById("resultIncorrect")
+            };
+            
+            // Añadir clase 'selected' al botón elegido
+            buttons[accuracy].classList.add("selected");
+            
+            // Deshabilitar todos los botones de resultado
+            for (const key in buttons) {
+                if (key !== accuracy) {
+                    buttons[key].disabled = true;
+                }
+            }
+            
+            let resultMessage = "";
+            let resultColor = "";
+            let isCalibrated = false;
+            
+            // Actualizar contador de preguntas totales
+            stats.totalQuestions++;
+            
+            // Actualizar estadísticas de resultados
+            if (accuracy === "correct") {
+                stats.results.correct++;
+            } else if (accuracy === "partially") {
+                stats.results.partially++;
+            } else if (accuracy === "incorrect") {
+                stats.results.incorrect++;
+            }
+            
+            // Comparar la evaluación inicial con la evaluación posterior
+           if (initialEvaluation === "good" && accuracy === "correct") {
+    		resultMessage = "Excellent! Your confidence was justified.";
+    		resultColor = "#4CAF50"; // green
+    		isCalibrated = true;
+	  } else if (initialEvaluation === "good" && accuracy !== "correct") {
+    		resultMessage = "You overestimated your knowledge. Review this question more carefully.";
+    		resultColor = "#F44336"; // red
+	  } else if (initialEvaluation === "bad" && accuracy !== "incorrect") {
+    		resultMessage = "You underestimated your knowledge. Trust yourself more!";
+    		resultColor = "#FFC107"; // yellow
+	  } else if (initialEvaluation === "partial" && accuracy === "partially") {
+    		resultMessage = "Good self-assessment. You know your strengths and weaknesses.";
+    		resultColor = "#4CAF50"; // green
+    		isCalibrated = true;
+ 	  } else if (initialEvaluation === "partial" && accuracy === "correct") {
+    		resultMessage = "You underestimated your knowledge. Trust yourself more!";
+    		resultColor = "#FFC107"; // yellow
+ 	  } else if (initialEvaluation === "partial" && accuracy === "incorrect") {
+    		resultMessage = "You overestimated your knowledge. Review this question more carefully.";
+    		resultColor = "#F44336"; // red
+	  } else if (initialEvaluation === "bad" && accuracy === "incorrect") {
+    		resultMessage = "Your self-assessment matches your actual performance.";
+   	        resultColor = "#0288d1"; // blue
+            isCalibrated = true;
+	  }
+            
+            // Actualizar estadísticas de calibración
+            if (isCalibrated) {
+                stats.calibration.matches++;
+            }
+            
+            // Guardar en el historial antes de actualizar stats
+            saveToHistory(accuracy, resultMessage);
+            
+            saveStats();
+            updateStatsDisplay();
+            
+            document.getElementById("evaluationResult").innerHTML = resultMessage;
+            document.getElementById("evaluationResult").style.color = resultColor;
+            document.getElementById("evaluationResult").style.display = "block";
+            
+            // Mostrar botón para siguiente pregunta
+            document.getElementById("nextQuestionBtn").style.display = "block";
+            
+            console.log("Initial evaluation:", initialEvaluation, "Actual performance:", accuracy);
+        }
+        
+        // Función para guardar en el historial
+        function saveToHistory(accuracy, resultMessage) {
+            const userAnswer = document.getElementById("userAnswer").value;
+            
+            const historyEntry = {
+                date: new Date().toLocaleString(),
+                question: currentQuestion.pregunta,
+                userAnswer: userAnswer,
+                correctAnswer: currentQuestion.respuesta,
+                selfEvaluation: initialEvaluation,
+                actualEvaluation: accuracy,
+                feedback: resultMessage
+            };
+            
+            quizHistory.push(historyEntry);
+            localStorage.setItem('euLawQuizHistory', JSON.stringify(quizHistory));
+            console.log("Entry saved to history:", historyEntry);
+        }
+
+        // Función para ver el historial
+        function viewHistory() {
+            // Guardamos el historial en localStorage para acceder desde la página de historial
+            window.location.href = 'Historial preguntas cortas.html';
+        }
+        
+        // Cargar estadísticas al iniciar
+        loadStats();
+    </script>
+</body>
+</html>
